@@ -44,6 +44,7 @@ export function stageShot(name, world) {
     }
     world.state.farmer.gap = 4.2;
     for (let i = 0; i < 30; i += 1) world.step(STEP, autopilot(world));
+    world.state.popups = world.state.popups.filter((p) => p.text.startsWith('Hiding'));
     return { screen: 'play', hints: false };
   }
   if (name === 'farmyard') {
@@ -67,7 +68,15 @@ export function stageShot(name, world) {
     if (oven) oven.phase = (2.6 - (world.state.time % 2.6) - 0.3 + 2.6) % 2.6;
     world.state.knives.push({ x: world.cameraX + 250, height: 'low', spin: 1, passed: false, alive: true });
     for (let i = 0; i < 16; i += 1) world.step(STEP, { ...autopilot(world), jumpPressed: i === 0, jumpHeld: true, brakeHeld: false });
-    world.state.farmer.gap = Math.min(world.state.farmer.gap, 9);
+    // Farmer Hollis right behind, knife raised, shouting about the oven.
+    world.state.farmer.gap = 5.5;
+    world.state.farmer.mode = FARMER_WINDUP;
+    world.state.farmer.windup = 0.6;
+    world.state.farmer.nextHeight = KNIFE_HIGH;
+    world.state.time = Math.floor(world.state.time / 5) * 5 + 0.4;
+    // Keep the oven mid-blast at the moved clock (half a second into its roar).
+    if (oven) oven.phase = (2.1 - (world.state.time % 2.6) + 5.2) % 2.6;
+    world.state.popups = [];
     return { screen: 'play', hints: false };
   }
   if (name === 'caught') {

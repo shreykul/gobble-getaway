@@ -1,6 +1,6 @@
 [
-  { "name": "1-title.jpg", "query": "?shot=title" },
-  { "name": "2-barn.jpg", "query": "?shot=barn" },
-  { "name": "3-kitchen.jpg", "query": "?shot=kitchen" },
+  { "name": "1-kitchen.jpg", "query": "?shot=kitchen" },
+  { "name": "2-title.jpg", "query": "?shot=title" },
+  { "name": "3-barn.jpg", "query": "?shot=barn" },
   { "name": "4-caught.jpg", "query": "?shot=caught" }
 ]

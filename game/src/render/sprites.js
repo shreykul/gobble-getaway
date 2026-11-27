@@ -10,6 +10,14 @@ function ellipse(ctx, x, y, rx, ry, fill, rotation = 0) {
   ctx.fill();
 }
 
+/** A filled ellipse with a dark ink outline, for the characters' main shapes. */
+function inkEllipse(ctx, x, y, rx, ry, fill, width = 3) {
+  ellipse(ctx, x, y, rx, ry, fill);
+  ctx.strokeStyle = P.ink;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
 function roundRect(ctx, x, y, w, h, r, fill, stroke) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
@@ -79,7 +87,9 @@ export function drawTurkey(ctx, x, y, pose = {}) {
   const body = ctx.createRadialGradient(-2, -48, 6, 2, -40, 38);
   body.addColorStop(0, '#9a5a2e');
   body.addColorStop(1, '#4a2614');
-  ellipse(ctx, 2, -42, 32, 26, body);
+  inkEllipse(ctx, 2, -42, 32, 26, body);
+  // A sheen on the breast feathers.
+  ellipse(ctx, 14, -50, 12, 8, 'rgba(255,214,150,0.22)', -0.4);
   ctx.strokeStyle = 'rgba(255,214,150,0.35)';
   ctx.lineWidth = 2;
   for (let row = 0; row < 3; row += 1) {
@@ -112,7 +122,7 @@ export function drawTurkey(ctx, x, y, pose = {}) {
   ctx.moveTo(22, -56);
   ctx.quadraticCurveTo(30, -70, 28, -80);
   ctx.stroke();
-  ellipse(ctx, 30, -84, 12, 11, '#d9b9a4');
+  inkEllipse(ctx, 30, -84, 12, 11, '#d9b9a4', 2.5);
   // Snood draping over the beak, and the red wattle.
   ellipse(ctx, 35, -73, 5, 9, P.maple, 0.3);
   ctx.strokeStyle = P.maple;
@@ -173,7 +183,8 @@ export function drawFarmer(ctx, x, pose = {}) {
   // Overalls and plaid shirt.
   const lean = running ? 0.12 : 0;
   ctx.rotate(lean);
-  roundRect(ctx, -30, -168, 60, 96, 16, '#c43b2b');
+  ctx.lineWidth = 3;
+  roundRect(ctx, -30, -168, 60, 96, 16, '#c43b2b', P.ink);
   ctx.strokeStyle = 'rgba(60,10,10,0.45)';
   ctx.lineWidth = 3;
   for (let i = 0; i < 4; i += 1) {
@@ -225,7 +236,9 @@ export function drawFarmer(ctx, x, pose = {}) {
   }
 
   // Head: round, ruddy, bushy moustache, straw hat (a chef's toque in the kitchen).
-  ellipse(ctx, 4, -188, 22, 24, '#e9b48f');
+  inkEllipse(ctx, 4, -188, 22, 24, '#e9b48f');
+  // Rosy cheek.
+  ellipse(ctx, 16, -180, 6, 4, 'rgba(220,90,70,0.45)');
   ellipse(ctx, 26, -186, 6, 7, '#e0a07c');
   ctx.fillStyle = '#7b4a26';
   ctx.beginPath();

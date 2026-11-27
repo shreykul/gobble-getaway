@@ -5,6 +5,7 @@ import { farmerScreenX, knifeTop } from '../farmer.js';
 import { drawScenery } from './scenery.js';
 import { drawCorn, drawFarmer, drawFlyingKnife, drawHazard, drawHiddenTurkey, drawTurkey } from './sprites.js';
 import { drawDangerVignette, drawFarmerMarker, drawHints, drawHud, drawKnifeWarning } from './hud.js';
+import { drawGroundShadow, drawSpeechBubble, drawSpottedTag, farmerLine } from './callouts.js';
 
 export function drawRun(ctx, world, effects, best, { hints = true, actors = true, hud = true } = {}) {
   const s = world.state;
@@ -31,7 +32,10 @@ export function drawRun(ctx, world, effects, best, { hints = true, actors = true
   }
   // Farmer Hollis behind, Tom in front.
   const fx = farmerScreenX(s.farmer.gap);
-  if (fx > -160) drawFarmer(ctx, fx, { stride: s.farmer.stride, mode: s.farmer.mode, stageKey: world.stage.key, time: s.time });
+  if (fx > -160) {
+    drawGroundShadow(ctx, fx + 50, GROUND_Y, 110);
+    drawFarmer(ctx, fx, { stride: s.farmer.stride, mode: s.farmer.mode, stageKey: world.stage.key, time: s.time });
+  }
   const t = s.turkey;
   if (t.hidden > 0) {
     drawHiddenTurkey(ctx, TURKEY_SCREEN_X, s.time);
@@ -61,6 +65,13 @@ export function drawRun(ctx, world, effects, best, { hints = true, actors = true
     ctx.beginPath();
     ctx.ellipse(TURKEY_SCREEN_X + 35, GROUND_Y + 4, 34 * (1 - lift * 0.5), 7, 0, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  // The farmer's shouting, and the alert once he is close.
+  if (fx > -60) {
+    const line = farmerLine(world.stage.key, s.farmer.mode, s.time);
+    if (line) drawSpeechBubble(ctx, line, fx + 60, GROUND_Y - 290);
+    else if (s.farmer.gap < 9) drawSpottedTag(ctx, fx + 56, GROUND_Y - 300, s.time);
   }
 
   for (const popup of s.popups) {

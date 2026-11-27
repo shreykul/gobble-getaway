@@ -93,6 +93,56 @@ function drawFarmyard(ctx, cameraX, time) {
     drawPumpkin(ctx, px, 598, 18 + (i % 3) * 5);
   }
   ground(ctx, cameraX, '#8a5a32', '#6f9a3a', '#5d7f2f');
+  drawCornStalks(ctx, cameraX);
+  drawFallingLeaves(ctx, cameraX, time, 26);
+}
+
+/** Tall corn stalks along the path's near edge, scrolling fastest of all. */
+function drawCornStalks(ctx, cameraX) {
+  const period = 380;
+  const sx = wrap(-cameraX * 1.15, period);
+  for (let x = sx - period; x < W + period; x += period) {
+    for (let i = 0; i < 3; i += 1) {
+      const bx = x + i * 22;
+      ctx.strokeStyle = '#a0812e';
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(bx, H); ctx.quadraticCurveTo(bx + 8, H - 70, bx + 4, H - 112 - i * 10); ctx.stroke();
+      ctx.fillStyle = '#c9a23a';
+      ctx.beginPath(); ctx.ellipse(bx + 14, H - 70 - i * 8, 18, 5, -0.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(bx - 10, H - 50 - i * 6, 16, 4, 0.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = P.corn;
+      ctx.beginPath(); ctx.ellipse(bx + 8, H - 88 - i * 8, 5, 12, 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
+/** Autumn leaves drifting across the screen. */
+function drawFallingLeaves(ctx, cameraX, time, count) {
+  const colors = [P.pumpkin, P.maple, P.mustard, P.rust];
+  for (let i = 0; i < count; i += 1) {
+    const lx = wrap(i * 173 - cameraX * 0.7 - time * 40 + Math.sin(time * 1.3 + i) * 30, W + 120) - 60;
+    const ly = wrap(time * (38 + (i % 5) * 9) + i * 97, GROUND_Y + 60) - 40;
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(time * 2 + i);
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 8, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+/** Specks of dust or embers floating up through the light. */
+function drawMotes(ctx, cameraX, time, count, color, rise) {
+  ctx.fillStyle = color;
+  for (let i = 0; i < count; i += 1) {
+    const mx = wrap(i * 211 - cameraX * 0.6 + Math.sin(time + i * 2) * 20, W + 40) - 20;
+    const my = GROUND_Y - wrap(time * rise + i * 53, GROUND_Y - 60);
+    ctx.beginPath();
+    ctx.arc(mx, my, 1.5 + (i % 3), 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function drawBarn(ctx, cameraX, time) {
@@ -161,6 +211,7 @@ function drawBarn(ctx, cameraX, time) {
     ctx.strokeRect(lx - 10, 130, 20, 28);
   }
   ground(ctx, cameraX, '#7b5530', '#d9a63e', '#b8862c');
+  drawMotes(ctx, cameraX, time, 30, 'rgba(255,226,150,0.55)', 14);
 }
 
 function drawKitchen(ctx, cameraX, time) {
@@ -237,6 +288,13 @@ function drawKitchen(ctx, cameraX, time) {
   }
   ctx.fillStyle = '#5a2b1d';
   ctx.fillRect(0, floorTop - 6, W, 8);
+  drawMotes(ctx, cameraX, time, 22, 'rgba(255,140,50,0.6)', 60);
+  // Warm light from the ovens along the floor.
+  const glow = ctx.createLinearGradient(0, GROUND_Y - 120, 0, H);
+  glow.addColorStop(0, 'rgba(255,120,40,0)');
+  glow.addColorStop(1, 'rgba(255,120,40,0.16)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, GROUND_Y - 120, W, H - GROUND_Y + 120);
 }
 
 function drawWoods(ctx, cameraX, time) {
