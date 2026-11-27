@@ -102,7 +102,12 @@ export class World {
       stepFarmer(s.farmer, dt, this.farmerContext(true));
       if (t.hidden <= 0) {
         s.farmer.gap = Math.min(FARMER.maxGap, s.farmer.gap + HIDE_GAIN);
-        s.score += SCORE.hideEscape;
+        // The bonus goes into extraBonus: score is rebuilt from distance and bonuses every step.
+        s.extraBonus += SCORE.hideEscape;
+        s.score = Math.floor(s.distance * SCORE.perMetre) + s.extraBonus;
+        // A moment of grace popping out of the hay, so a hazard right after it is fair to react to.
+        t.invulnerable = Math.max(t.invulnerable, 0.5);
+        t.ducking = false;
         s.hides += 1;
         this.popup('Lost him!', '#fff4dc');
         events |= EVENT_UNHIDE;

@@ -4,7 +4,7 @@
 // with the kit's vendored library, the summary the judge reads.
 //
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -29,3 +29,7 @@ const dossier = buildDossier(outputDir, {
   game_path_max_bytes: 1000,
 });
 writeFileSync(join(outputDir, 'dossier.json'), dossier);
+
+// One line for whoever runs it by hand; the grader ignores standard output.
+const shots = existsSync(join(outputDir, 'screenshots')) ? readdirSync(join(outputDir, 'screenshots')).filter((n) => !n.startsWith('.')) : [];
+console.log(`Gobble Getaway handed in to ${outputDir}: game/, ${shots.length} screenshots, dossier.json (${dossier.length} bytes)`);
